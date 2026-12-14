@@ -49,7 +49,7 @@
   <div id="loader">
     <div class="spinner"></div>
     <div style="font-weight:800;letter-spacing:1.5px;color:#EF0107;">ENTERING THE ARMOURY 3D STORE...</div>
-    <div id="loaderStatus" style="font-size:12px;color:#aaa;">Syncing 100 Jerseys from IT WORLD JERSEY Catalog...</div>
+    <div id="loaderStatus" style="font-size:12px;color:#aaa;">Syncing the IT WORLD JERSEY product catalog...</div>
   </div>
   <header class="hud-header">
     <div class="brand-badge">
@@ -84,21 +84,24 @@
   <!-- Three.js global build -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
+    // Product image catalog synced with the main shop's public R2 image paths.
+    const STORE_CATALOG = [[1,"No#0001 to 0100/Product 0001.webp","Design 0001"],[2,"No#0001 to 0100/Product 0002.webp","Design 0002"],[3,"No#0001 to 0100/Product 0003.webp","Design 0003"],[4,"No#0001 to 0100/Product 0004A.webp","Design 0004 A"],[5,"No#0001 to 0100/Product 0005a.webp","Design 0005 a"],[6,"No#0001 to 0100/Product 0006A.webp","Design 0006 A"],[7,"No#0001 to 0100/Product 0007A.webp","Design 0007 A"],[8,"No#0001 to 0100/Product 0008.webp","Design 0008"],[9,"No#0001 to 0100/Product 0009.webp","Design 0009"],[10,"No#0001 to 0100/Product 0010.webp","Design 0010"],[11,"No#0001 to 0100/Product 0011.webp","Design 0011"],[12,"No#0001 to 0100/Product 0012.webp","Design 0012"],[13,"No#0001 to 0100/Product 0013.webp","Design 0013"],[14,"No#0001 to 0100/Product 0014.webp","Design 0014"],[15,"No#0001 to 0100/Product 0015.webp","Design 0015"],[16,"No#0001 to 0100/Product 0016.webp","Design 0016"],[18,"No#0001 to 0100/Product 0018.webp","Design 0018"],[19,"No#0001 to 0100/Product 0019b1.webp","Design 0019 b1"],[20,"No#0001 to 0100/Product 0020.webp","Design 0020"],[21,"No#0001 to 0100/Product 0021.webp","Design 0021"],[22,"No#0001 to 0100/Product 0022.webp","Design 0022"],[23,"No#0001 to 0100/Product 0023A.webp","Design 0023 A"],[24,"No#0001 to 0100/Product 0024.webp","Design 0024"],[25,"No#0001 to 0100/Product 0025A.webp","Design 0025 A"],[26,"No#0001 to 0100/Product 0026.webp","Design 0026"],[27,"No#0001 to 0100/Product 0027B.webp","Design 0027 B"],[28,"No#0001 to 0100/Product 0028.webp","Design 0028"],[29,"No#0001 to 0100/Product 0029.webp","Design 0029"],[30,"No#0001 to 0100/Product 0030.webp","Design 0030"],[31,"No#0001 to 0100/Product 0031.webp","Design 0031"],[32,"No#0001 to 0100/Product 0032B.webp","Design 0032 B"],[33,"No#0001 to 0100/Product 0033.webp","Design 0033"],[34,"No#0001 to 0100/Product 0034.webp","Design 0034"],[35,"No#0001 to 0100/Product 0035.webp","Design 0035"],[36,"No#0001 to 0100/Product 0036.webp","Design 0036"],[37,"No#0001 to 0100/Product 0037.webp","Design 0037"],[38,"No#0001 to 0100/Product 0038.webp","Design 0038"],[41,"No#0001 to 0100/Product 0041.webp","Design 0041"],[42,"No#0001 to 0100/Product 0042.webp","Design 0042"],[44,"No#0001 to 0100/Product 0044.webp","Design 0044"],[45,"No#0001 to 0100/Product 0045.webp","Design 0045"],[46,"No#0001 to 0100/Product 0046.webp","Design 0046"],[49,"No#0001 to 0100/Product 0049.webp","Design 0049"],[50,"No#0001 to 0100/Product 0050.webp","Design 0050"],[52,"No#0001 to 0100/Product 0052.webp","Design 0052"],[53,"No#0001 to 0100/Product 0053.webp","Design 0053"],[54,"No#0001 to 0100/Product 0054.webp","Design 0054"],[55,"No#0001 to 0100/Product 0055.webp","Design 0055"],[56,"No#0001 to 0100/Product 0056.webp","Design 0056"],[57,"No#0001 to 0100/Product 0057.webp","Design 0057"],[58,"No#0001 to 0100/Product 0058.webp","Design 0058"],[59,"No#0001 to 0100/Product 0059.webp","Design 0059"],[60,"No#0001 to 0100/Product 0060.webp","Design 0060"],[61,"No#0001 to 0100/Product 0061.webp","Design 0061"],[62,"No#0001 to 0100/Product 0062.webp","Design 0062"],[63,"No#0001 to 0100/Product 0063.webp","Design 0063"],[64,"No#0001 to 0100/Product 0064.webp","Design 0064"],[65,"No#0001 to 0100/Product 0065.webp","Design 0065"],[66,"No#0001 to 0100/Product 0066.webp","Design 0066"],[67,"No#0001 to 0100/Product 0067.webp","Design 0067"],[68,"No#0001 to 0100/Product 0068.webp","Design 0068"],[69,"No#0001 to 0100/Product 0069.webp","Design 0069"],[70,"No#0001 to 0100/Product 0070.webp","Design 0070"],[71,"No#0001 to 0100/Product 0071.webp","Design 0071"],[72,"No#0001 to 0100/Product 0072.webp","Design 0072"],[73,"No#0001 to 0100/Product 0073.webp","Design 0073"],[74,"No#0001 to 0100/Product 0074.webp","Design 0074"],[75,"No#0001 to 0100/Product 0075.webp","Design 0075"],[76,"No#0001 to 0100/Product 0076.webp","Design 0076"],[77,"No#0001 to 0100/Product 0077.webp","Design 0077"],[78,"No#0001 to 0100/Product 0078.webp","Design 0078"],[79,"No#0001 to 0100/Product 0079.webp","Design 0079"],[80,"No#0001 to 0100/Product 0080.webp","Design 0080"],[81,"No#0001 to 0100/Product 0081.webp","Design 0081"],[82,"No#0001 to 0100/Product 0082.webp","Design 0082"],[83,"No#0001 to 0100/Product 0083.webp","Design 0083"],[84,"No#0001 to 0100/Product 0084.webp","Design 0084"],[85,"No#0001 to 0100/Product 0085.webp","Design 0085"],[86,"No#0001 to 0100/Product 0086.webp","Design 0086"],[87,"No#0001 to 0100/Product 0087.webp","Design 0087"],[88,"No#0001 to 0100/Product 0088.webp","Design 0088"],[89,"No#0001 to 0100/Product 0089.webp","Design 0089"],[90,"No#0001 to 0100/Product 0090.webp","Design 0090"],[91,"No#0001 to 0100/Product 0091.webp","Design 0091"]];
+    const STORE_CATALOG_BY_NUMBER = new Map(STORE_CATALOG.map(([n,key,label]) => [n,{key,label}]));
     function discoverStoreProducts() {
-      let foundArray = [];
-      const candidateKeys = ['PRODUCTS','products','JERSEYS','jerseys','CATALOG','catalog','ITEMS','items','SHOP_ITEMS'];
-      for (const key of candidateKeys) { if (Array.isArray(window[key]) && window[key].length) { foundArray = window[key]; break; } }
-      if (!foundArray.length) {
-        for (const key of Object.keys(window)) {
-          try { const val=window[key]; if (Array.isArray(val)&&val.length>=5&&val[0]&&typeof val[0]==='object'&&(val[0].image||val[0].img||val[0].src||val[0].code)) {foundArray=val;break;} } catch(e) {}
-        }
-      }
-      const items=[], categories=['Premier League','Club Teams','National Teams','Retro Edition','Pro Player Version'];
+      const items = [], categories = ['IT WORLD JERSEY CATALOG'];
       for (let i=1;i<=100;i++) {
-        const padded=String(i).padStart(4,'0'), src=foundArray[i-1]||{};
-        const rawImg=src.image||src.img||src.photo||src.thumbnail||src.url||'';
-        const resolvedImg=rawImg?(rawImg.startsWith('http')?rawImg:'../'+rawImg.replace(/^\.?\//,'')):`../assets/jerseys/${padded}.webp`;
-        items.push({index:i,id:src.code||src.id||`No#${padded}`,name:src.name||src.title||`ITW Official Jersey #${padded}`,price:src.price?(String(src.price).includes('RM')?src.price:`RM ${src.price}`):(i%3===0?'RM 75.00':'RM 65.00'),category:src.category||src.league||categories[i%categories.length],image:resolvedImg,fallbackImage:createArsenalJerseySVG(i,padded)});
+        const padded=String(i).padStart(4,'0');
+        const source=STORE_CATALOG_BY_NUMBER.get(i);
+        const image=source ? 'https://order.itworldjersey.store/'+source.key.split('/').map(encodeURIComponent).join('/') : '';
+        items.push({
+          index:i,
+          id:'No#'+padded,
+          name:source ? source.label : 'ITW Jersey #'+padded,
+          price:'Price on request',
+          category:categories[0],
+          image,
+          fallbackImage:createArsenalJerseySVG(i,padded)
+        });
       }
       return items;
     }
@@ -134,8 +137,9 @@
     const interactiveMeshes=[],textureLoader=new THREE.TextureLoader();textureLoader.setCrossOrigin('anonymous');const cardGeo=new THREE.PlaneGeometry(1.45,1.75),frameGeo=new THREE.PlaneGeometry(1.55,1.85),frameMat=new THREE.MeshBasicMaterial({color:0x9C824A});
     products.forEach((product,idx)=>{
       const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
-      textureLoader.load(product.image,tex=>{mat.map=tex;mat.needsUpdate=true;},undefined,()=>{product.activeImage=product.fallbackImage;textureLoader.load(product.fallbackImage,fbTex=>{mat.map=fbTex;mat.needsUpdate=true;});});
-      product.activeImage=product.image;
+      const initialTexture=product.image||product.fallbackImage;
+      textureLoader.load(initialTexture,tex=>{mat.map=tex;mat.needsUpdate=true;},undefined,()=>{product.activeImage=product.fallbackImage;textureLoader.load(product.fallbackImage,fbTex=>{mat.map=fbTex;mat.needsUpdate=true;});});
+      product.activeImage=initialTexture;
       const jerseyMesh=new THREE.Mesh(cardGeo,mat),frameMesh=new THREE.Mesh(frameGeo,frameMat);
       if(idx<35){const row=Math.floor(idx/12),col=idx%12,zPos=16-col*3.2,yPos=1.6+row*1.95;jerseyMesh.position.set(-20.5,yPos,zPos);jerseyMesh.rotation.y=Math.PI/2;frameMesh.position.set(-20.55,yPos,zPos);frameMesh.rotation.y=Math.PI/2;}
       else if(idx<70){const localIdx=idx-35,row=Math.floor(localIdx/12),col=localIdx%12,zPos=16-col*3.2,yPos=1.6+row*1.95;jerseyMesh.position.set(20.5,yPos,zPos);jerseyMesh.rotation.y=-Math.PI/2;frameMesh.position.set(20.55,yPos,zPos);frameMesh.rotation.y=-Math.PI/2;}
@@ -152,7 +156,7 @@
     const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
     function handleRaycast(clientX,clientY){mouse.x=clientX/window.innerWidth*2-1;mouse.y=-(clientY/window.innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(interactiveMeshes);if(hits.length)openProductModal(hits[0].object.userData.product);}
     let currentProduct=null,selectedSize='M';
-    function openProductModal(product){currentProduct=product;document.getElementById('modalCategory').textContent=product.category;const imgEl=document.getElementById('modalImg');imgEl.src=product.activeImage||product.image;imgEl.onerror=()=>{imgEl.onerror=null;imgEl.src=product.fallbackImage;};document.getElementById('modalTitle').textContent=product.name;document.getElementById('modalPrice').textContent=product.price;updateWhatsAppLink();document.getElementById('productModal').classList.add('open');}
+    function openProductModal(product){currentProduct=product;document.getElementById('modalCategory').textContent=product.category;const imgEl=document.getElementById('modalImg');imgEl.src=product.activeImage||product.image||product.fallbackImage;imgEl.onerror=()=>{imgEl.onerror=null;imgEl.src=product.fallbackImage;};document.getElementById('modalTitle').textContent=product.name;document.getElementById('modalPrice').textContent=product.price;updateWhatsAppLink();document.getElementById('productModal').classList.add('open');}
     function closeModal(){document.getElementById('productModal').classList.remove('open');}
     function selectSize(btn){document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedSize=btn.textContent;updateWhatsAppLink();}
     function updateWhatsAppLink(){
@@ -160,7 +164,7 @@
       const msg=encodeURIComponent('Hi IT WORLD JERSEY! I selected this in the 2027 3D Megastore:\n'+
         '• Item: '+currentProduct.name+' ('+currentProduct.id+')\n'+'• Size: '+selectedSize+'\n'+'• Price: '+currentProduct.price+'\n'+'Please confirm availability.');
       // Replace the phone number below with the official WhatsApp Business number in international format.
-      const whatsappNumber=''; const link=document.getElementById('whatsappBtn');
+      const whatsappNumber='601126238907'; const link=document.getElementById('whatsappBtn');
       if(whatsappNumber){link.href='https://wa.me/'+whatsappNumber+'?text='+msg;link.removeAttribute('aria-disabled');}
       else{link.href='https://wa.me/?text='+msg;link.setAttribute('aria-label','Open WhatsApp and choose a recipient');}
     }
