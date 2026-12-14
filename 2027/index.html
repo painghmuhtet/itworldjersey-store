@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IT WORLD JERSEY | 2027 Virtual Megastore (The Armoury Edition)</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --arsenal-red:#EF0107; --arsenal-dark:#9C0004; --arsenal-gold:#9C824A; --arsenal-navy:#063672; --bg-dark:#0a0a0c; --glass:rgba(15,15,20,.88); }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+    body,html { width:100%; height:100%; overflow:hidden; background:var(--bg-dark); color:#fff; user-select:none; }
+    #canvas-container { width:100%; height:100%; position:absolute; inset:0; z-index:1; }
+    .hud-header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:linear-gradient(180deg,rgba(156,0,4,.96),rgba(10,10,12,.85)); border-bottom:2px solid var(--arsenal-gold); backdrop-filter:blur(8px); }
+    .brand-badge { display:flex; align-items:center; gap:12px; }
+    .crest-circle { width:40px; height:40px; border-radius:50%; background:var(--arsenal-red); border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; box-shadow:0 0 15px rgba(239,1,7,.7); overflow:hidden; }
+    .crest-circle img { width:100%; height:100%; object-fit:cover; }
+    .brand-title h1 { font-size:15px; letter-spacing:1px; text-transform:uppercase; }
+    .brand-title span { font-size:11px; color:#ffd700; letter-spacing:.6px; display:block; }
+    .hud-controls { display:flex; gap:8px; align-items:center; }
+    .btn-hud { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); color:#fff; padding:7px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; transition:all .2s; }
+    .btn-hud:hover { background:var(--arsenal-red); border-color:#fff; }
+    .store-search { position:fixed; top:74px; right:20px; z-index:10; display:flex; gap:6px; background:var(--glass); padding:6px 10px; border-radius:8px; border:1px solid rgba(156,130,74,.5); }
+    .store-search input { background:transparent; border:none; color:#fff; font-size:12px; width:150px; outline:none; }
+    .store-search button { background:var(--arsenal-red); border:none; color:#fff; padding:4px 10px; border-radius:4px; font-size:11px; font-weight:700; cursor:pointer; }
+    .zone-bar { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:10; display:flex; gap:8px; background:var(--glass); padding:8px; border-radius:40px; border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(10px); max-width:95vw; overflow-x:auto; }
+    .zone-btn { background:transparent; border:none; color:#ccc; padding:8px 14px; border-radius:24px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all .2s; }
+    .zone-btn.active { background:var(--arsenal-red); color:#fff; box-shadow:0 0 12px rgba(239,1,7,.7); }
+    .controls-hint { position:fixed; top:74px; left:20px; z-index:9; background:rgba(0,0,0,.65); border-left:3px solid var(--arsenal-red); padding:8px 12px; border-radius:4px; font-size:11px; line-height:1.5; color:#e0e0e0; pointer-events:none; }
+    .product-modal { position:fixed; right:20px; top:120px; width:330px; max-width:calc(100vw - 40px); max-height:calc(100vh - 145px); overflow-y:auto; background:var(--glass); border:1px solid var(--arsenal-gold); border-radius:12px; padding:18px; z-index:20; backdrop-filter:blur(14px); box-shadow:0 20px 50px rgba(0,0,0,.85); transform:translateX(400px); opacity:0; transition:all .3s cubic-bezier(.16,1,.3,1); }
+    .product-modal.open { transform:translateX(0); opacity:1; }
+    .modal-close { position:absolute; top:12px; right:12px; background:rgba(255,255,255,.12); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:16px; }
+    .modal-tag { display:inline-block; background:var(--arsenal-red); color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; text-transform:uppercase; margin-bottom:8px; }
+    .modal-preview { width:100%; height:190px; background:radial-gradient(circle,#2a080a 0%,#111 100%); border-radius:8px; margin-bottom:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid rgba(255,255,255,.12); }
+    .modal-preview img { max-width:88%; max-height:88%; object-fit:contain; filter:drop-shadow(0 10px 15px rgba(0,0,0,.7)); }
+    .modal-title { font-size:16px; font-weight:700; margin-bottom:4px; }
+    .modal-price { font-size:18px; font-weight:800; color:#ffd700; margin-bottom:10px; }
+    .size-selector { display:flex; gap:6px; margin-bottom:14px; }
+    .size-btn { flex:1; padding:6px 0; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:4px; font-size:12px; cursor:pointer; }
+    .size-btn.selected { background:#fff; color:var(--arsenal-red); font-weight:700; border-color:#fff; }
+    .btn-order { display:block; width:100%; text-align:center; background:#25D366; color:#000; font-weight:800; padding:12px; border-radius:8px; text-decoration:none; font-size:14px; transition:transform .15s; }
+    .btn-order:hover { transform:scale(1.02); }
+    #loader { position:fixed; inset:0; background:#0a0a0c; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity .5s; }
+    .spinner { width:48px; height:48px; border:4px solid rgba(239,1,7,.25); border-top-color:var(--arsenal-red); border-radius:50%; animation:spin .9s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media(max-width:640px) { .controls-hint {display:none;} .store-search {top:70px;left:20px;right:20px;} .store-search input {flex:1;min-width:0;} .hud-header {padding:10px 12px;} .brand-title h1 {font-size:12px;} .brand-title span {font-size:9px;} .btn-hud {padding:7px 8px;font-size:10px;} .zone-bar {bottom:10px;} .zone-btn {padding:8px 11px;font-size:11px;} .product-modal {right:10px;top:auto;bottom:76px;width:calc(100vw - 20px);max-width:none;} }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div style="font-weight:800;letter-spacing:1.5px;color:#EF0107;">ENTERING THE ARMOURY 3D STORE...</div>
+    <div id="loaderStatus" style="font-size:12px;color:#aaa;">Syncing 100 Jerseys from IT WORLD JERSEY Catalog...</div>
+  </div>
+  <header class="hud-header">
+    <div class="brand-badge">
+      <div class="crest-circle"><img src="../assets/itworldkl-jersey-shop.jpg" alt="ITW" onerror="this.style.display='none';this.parentNode.textContent='ITW';" /></div>
+      <div class="brand-title"><h1>IT WORLD JERSEY <span style="display:inline;color:#fff;font-weight:400;">| 2027</span></h1><span>THE ARMOURY VIRTUAL MEGASTORE EDITION</span></div>
+    </div>
+    <div class="hud-controls"><a href="../index.html" class="btn-hud">← 2D Store</a><a href="../custom-design.html" class="btn-hud">✍ Custom</a></div>
+  </header>
+  <div class="store-search"><input type="text" id="jumpInput" placeholder="Find Kit # (e.g. 0025)..." onkeyup="if(event.key==='Enter') jumpToJersey()" /><button onclick="jumpToJersey()">GO</button></div>
+  <div class="controls-hint"><strong>Megastore Controls:</strong><br/>• <b>Drag / Swipe:</b> Look 360°<br/>• <b>W A S D / Arrows:</b> Walk around<br/>• <b>Click Jersey:</b> Inspect & WhatsApp Order</div>
+  <div id="canvas-container"></div>
+  <nav class="zone-bar">
+    <button class="zone-btn active" onclick="teleportZone('entrance',this)">🏟 Entrance Tunnel</button>
+    <button class="zone-btn" onclick="teleportZone('wall1',this)">🔴 Club Kits (0001–0035)</button>
+    <button class="zone-btn" onclick="teleportZone('wall2',this)">🌍 National & Retro (0036–0070)</button>
+    <button class="zone-btn" onclick="teleportZone('wall3',this)">⚡ Pro & Special (0071–0100)</button>
+  </nav>
+  <aside class="product-modal" id="productModal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <span class="modal-tag" id="modalCategory">OFFICIAL CLUB KIT</span>
+    <div class="modal-preview"><img id="modalImg" src="" alt="Jersey Preview" /></div>
+    <div class="modal-title" id="modalTitle">Jersey #0001</div><div class="modal-price" id="modalPrice">RM 65.00</div>
+    <div style="font-size:11px;color:#aaa;margin-bottom:6px;">SELECT SIZE:</div>
+    <div class="size-selector" id="sizeSelector">
+      <button class="size-btn" onclick="selectSize(this)">S</button><button class="size-btn selected" onclick="selectSize(this)">M</button><button class="size-btn" onclick="selectSize(this)">L</button><button class="size-btn" onclick="selectSize(this)">XL</button><button class="size-btn" onclick="selectSize(this)">2XL</button>
+    </div>
+    <a href="#" target="_blank" rel="noopener" id="whatsappBtn" class="btn-order">💬 Order via WhatsApp</a>
+  </aside>
+  <div id="product-grid" style="display:none;"></div><div id="catalog-grid" style="display:none;"></div>
+  <script src="../shop.js" onerror="console.log('shop.js skipped')"></script>
+  <script src="../app.js" onerror="console.log('app.js skipped')"></script>
+  <!-- Three.js global build -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    function discoverStoreProducts() {
+      let foundArray = [];
+      const candidateKeys = ['PRODUCTS','products','JERSEYS','jerseys','CATALOG','catalog','ITEMS','items','SHOP_ITEMS'];
+      for (const key of candidateKeys) { if (Array.isArray(window[key]) && window[key].length) { foundArray = window[key]; break; } }
+      if (!foundArray.length) {
+        for (const key of Object.keys(window)) {
+          try { const val=window[key]; if (Array.isArray(val)&&val.length>=5&&val[0]&&typeof val[0]==='object'&&(val[0].image||val[0].img||val[0].src||val[0].code)) {foundArray=val;break;} } catch(e) {}
+        }
+      }
+      const items=[], categories=['Premier League','Club Teams','National Teams','Retro Edition','Pro Player Version'];
+      for (let i=1;i<=100;i++) {
+        const padded=String(i).padStart(4,'0'), src=foundArray[i-1]||{};
+        const rawImg=src.image||src.img||src.photo||src.thumbnail||src.url||'';
+        const resolvedImg=rawImg?(rawImg.startsWith('http')?rawImg:'../'+rawImg.replace(/^\.?\//,'')):`../assets/jerseys/${padded}.webp`;
+        items.push({index:i,id:src.code||src.id||`No#${padded}`,name:src.name||src.title||`ITW Official Jersey #${padded}`,price:src.price?(String(src.price).includes('RM')?src.price:`RM ${src.price}`):(i%3===0?'RM 75.00':'RM 65.00'),category:src.category||src.league||categories[i%categories.length],image:resolvedImg,fallbackImage:createArsenalJerseySVG(i,padded)});
+      }
+      return items;
+    }
+    function createArsenalJerseySVG(index,code) {
+      const palettes=[{body:'#EF0107',sleeve:'#FFFFFF',trim:'#9C824A'},{body:'#FFF200',sleeve:'#063672',trim:'#EF0107'},{body:'#18181C',sleeve:'#EF0107',trim:'#9C824A'},{body:'#FFFFFF',sleeve:'#EF0107',trim:'#063672'},{body:'#063672',sleeve:'#EF0107',trim:'#FFFFFF'}];
+      const p=palettes[index%palettes.length];
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#141418"/><path d="M120 110 L45 190 L95 240 L145 185 Z" fill="${p.sleeve}" stroke="${p.trim}" stroke-width="4"/><path d="M392 110 L467 190 L417 240 L367 185 Z" fill="${p.sleeve}" stroke="${p.trim}" stroke-width="4"/><path d="M145 100 L367 100 L380 430 L132 430 Z" fill="${p.body}" stroke="${p.trim}" stroke-width="5"/><path d="M205 100 Q256 145 307 100" fill="none" stroke="${p.trim}" stroke-width="10"/><circle cx="310" cy="175" r="22" fill="${p.trim}" stroke="#fff" stroke-width="3"/><text x="256" y="265" font-family="Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" text-anchor="middle">IT WORLD</text><text x="256" y="305" font-family="Arial,sans-serif" font-weight="700" font-size="22" fill="${p.trim}" text-anchor="middle">NO #${code}</text><text x="256" y="395" font-family="Arial,sans-serif" font-size="16" fill="rgba(255,255,255,.75)" text-anchor="middle">2027 MEGASTORE</text></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }
+    const products=discoverStoreProducts();
+    const container=document.getElementById('canvas-container');
+    if (!window.THREE) {
+      document.getElementById('loaderStatus').textContent='3D library failed to load. Check your internet connection and refresh.';
+      throw new Error('Three.js failed to load');
+    }
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0c0c10); scene.fog=new THREE.FogExp2(0x0c0c10,.015);
+    const camera=new THREE.PerspectiveCamera(65,window.innerWidth/window.innerHeight,.1,120); camera.position.set(0,2.2,18);
+    const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(window.innerWidth,window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)); container.appendChild(renderer.domElement);
+    scene.add(new THREE.AmbientLight(0xffffff,.8));
+    const redGlow=new THREE.PointLight(0xEF0107,2.4,48); redGlow.position.set(0,8,0); scene.add(redGlow);
+    const frontSpot=new THREE.DirectionalLight(0xffffff,.85); frontSpot.position.set(5,12,15); scene.add(frontSpot);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(46,56),new THREE.MeshStandardMaterial({color:0x16161c,roughness:.25,metalness:.65})); floor.rotation.x=-Math.PI/2; scene.add(floor);
+    const carpet=new THREE.Mesh(new THREE.PlaneGeometry(4.6,48),new THREE.MeshStandardMaterial({color:0xEF0107,roughness:.7})); carpet.rotation.x=-Math.PI/2; carpet.position.y=.01; scene.add(carpet);
+    const trimMat=new THREE.MeshBasicMaterial({color:0x9C824A});
+    [-2.35,2.35].forEach(xPos=>{const trim=new THREE.Mesh(new THREE.PlaneGeometry(.16,48),trimMat);trim.rotation.x=-Math.PI/2;trim.position.set(xPos,.015,0);scene.add(trim);});
+    function createWall(w,h,x,y,z,rotY,color) {
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,.5),new THREE.MeshStandardMaterial({color,roughness:.5})); mesh.position.set(x,y,z);mesh.rotation.y=rotY;scene.add(mesh);
+      const neon=new THREE.Mesh(new THREE.BoxGeometry(w,.25,.6),new THREE.MeshBasicMaterial({color:0xEF0107}));neon.position.set(x,y+h/2-.5,z);neon.rotation.y=rotY;scene.add(neon);
+    }
+    createWall(54,7.5,-21,3.75,0,Math.PI/2,0x16161d); createWall(54,7.5,21,3.75,0,-Math.PI/2,0x16161d); createWall(42,7.5,0,3.75,-26,0,0x9C0004);
+    const signCanvas=document.createElement('canvas'); signCanvas.width=1024;signCanvas.height=256;const sCtx=signCanvas.getContext('2d');sCtx.fillStyle='#9C0004';sCtx.fillRect(0,0,1024,256);sCtx.strokeStyle='#9C824A';sCtx.lineWidth=12;sCtx.strokeRect(10,10,1004,236);sCtx.fillStyle='#fff';sCtx.font='bold 62px Arial';sCtx.textAlign='center';sCtx.fillText('IT WORLD JERSEY • 2027',512,115);sCtx.fillStyle='#FFD700';sCtx.font='bold 32px Arial';sCtx.fillText('THE ARMOURY VIRTUAL MEGASTORE',512,185);
+    const signBoard=new THREE.Mesh(new THREE.PlaneGeometry(18,4.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)}));signBoard.position.set(0,4.8,-25.6);scene.add(signBoard);
+    const interactiveMeshes=[],textureLoader=new THREE.TextureLoader();textureLoader.setCrossOrigin('anonymous');const cardGeo=new THREE.PlaneGeometry(1.45,1.75),frameGeo=new THREE.PlaneGeometry(1.55,1.85),frameMat=new THREE.MeshBasicMaterial({color:0x9C824A});
+    products.forEach((product,idx)=>{
+      const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+      textureLoader.load(product.image,tex=>{mat.map=tex;mat.needsUpdate=true;},undefined,()=>{product.activeImage=product.fallbackImage;textureLoader.load(product.fallbackImage,fbTex=>{mat.map=fbTex;mat.needsUpdate=true;});});
+      product.activeImage=product.image;
+      const jerseyMesh=new THREE.Mesh(cardGeo,mat),frameMesh=new THREE.Mesh(frameGeo,frameMat);
+      if(idx<35){const row=Math.floor(idx/12),col=idx%12,zPos=16-col*3.2,yPos=1.6+row*1.95;jerseyMesh.position.set(-20.5,yPos,zPos);jerseyMesh.rotation.y=Math.PI/2;frameMesh.position.set(-20.55,yPos,zPos);frameMesh.rotation.y=Math.PI/2;}
+      else if(idx<70){const localIdx=idx-35,row=Math.floor(localIdx/12),col=localIdx%12,zPos=16-col*3.2,yPos=1.6+row*1.95;jerseyMesh.position.set(20.5,yPos,zPos);jerseyMesh.rotation.y=-Math.PI/2;frameMesh.position.set(20.55,yPos,zPos);frameMesh.rotation.y=-Math.PI/2;}
+      else{const localIdx=idx-70,rack=Math.floor(localIdx/6),slot=localIdx%6,side=slot<3?-1:1,col=slot%3,xBase=(rack-2)*6.5,zPos=-14+col*2.2;jerseyMesh.position.set(xBase+side*.2,2,zPos);jerseyMesh.rotation.y=side*(Math.PI/2);frameMesh.position.set(xBase+side*.16,2,zPos);frameMesh.rotation.y=side*(Math.PI/2);}
+      jerseyMesh.userData={product};product.mesh=jerseyMesh;scene.add(frameMesh);scene.add(jerseyMesh);interactiveMeshes.push(jerseyMesh);
+    });
+    setTimeout(()=>{const loader=document.getElementById('loader');if(loader){loader.style.opacity='0';setTimeout(()=>loader.remove(),500);}},900);
+    let yaw=0,pitch=0,isDragging=false,prevX=0,prevY=0,dragDistance=0;const keys={};
+    window.addEventListener('keydown',e=>{keys[e.code]=true;});window.addEventListener('keyup',e=>{keys[e.code]=false;});
+    function onPointerDown(x,y){isDragging=true;prevX=x;prevY=y;dragDistance=0;}
+    function onPointerMove(x,y){if(!isDragging)return;const dx=x-prevX,dy=y-prevY;dragDistance+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.004;pitch=Math.max(-.5,Math.min(.5,pitch-dy*.003));prevX=x;prevY=y;}
+    renderer.domElement.addEventListener('mousedown',e=>onPointerDown(e.clientX,e.clientY));window.addEventListener('mousemove',e=>onPointerMove(e.clientX,e.clientY));window.addEventListener('mouseup',e=>{if(isDragging&&dragDistance<6)handleRaycast(e.clientX,e.clientY);isDragging=false;});
+    renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1)onPointerDown(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});window.addEventListener('touchmove',e=>{if(e.touches.length===1)onPointerMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});window.addEventListener('touchend',e=>{if(isDragging&&dragDistance<10&&e.changedTouches.length)handleRaycast(e.changedTouches[0].clientX,e.changedTouches[0].clientY);isDragging=false;});
+    const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+    function handleRaycast(clientX,clientY){mouse.x=clientX/window.innerWidth*2-1;mouse.y=-(clientY/window.innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(interactiveMeshes);if(hits.length)openProductModal(hits[0].object.userData.product);}
+    let currentProduct=null,selectedSize='M';
+    function openProductModal(product){currentProduct=product;document.getElementById('modalCategory').textContent=product.category;const imgEl=document.getElementById('modalImg');imgEl.src=product.activeImage||product.image;imgEl.onerror=()=>{imgEl.onerror=null;imgEl.src=product.fallbackImage;};document.getElementById('modalTitle').textContent=product.name;document.getElementById('modalPrice').textContent=product.price;updateWhatsAppLink();document.getElementById('productModal').classList.add('open');}
+    function closeModal(){document.getElementById('productModal').classList.remove('open');}
+    function selectSize(btn){document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedSize=btn.textContent;updateWhatsAppLink();}
+    function updateWhatsAppLink(){
+      if(!currentProduct)return;
+      const msg=encodeURIComponent('Hi IT WORLD JERSEY! I selected this in the 2027 3D Megastore:\n'+
+        '• Item: '+currentProduct.name+' ('+currentProduct.id+')\n'+'• Size: '+selectedSize+'\n'+'• Price: '+currentProduct.price+'\n'+'Please confirm availability.');
+      // Replace the phone number below with the official WhatsApp Business number in international format.
+      const whatsappNumber=''; const link=document.getElementById('whatsappBtn');
+      if(whatsappNumber){link.href='https://wa.me/'+whatsappNumber+'?text='+msg;link.removeAttribute('aria-disabled');}
+      else{link.href='https://wa.me/?text='+msg;link.setAttribute('aria-label','Open WhatsApp and choose a recipient');}
+    }
+    let targetPos=null,targetYaw=null;
+    function teleportZone(zone,btn){document.querySelectorAll('.zone-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(zone==='entrance'){targetPos=new THREE.Vector3(0,2.2,18);targetYaw=0;}else if(zone==='wall1'){targetPos=new THREE.Vector3(-12,2.2,2);targetYaw=Math.PI/2;}else if(zone==='wall2'){targetPos=new THREE.Vector3(12,2.2,2);targetYaw=-Math.PI/2;}else if(zone==='wall3'){targetPos=new THREE.Vector3(0,2.2,-6);targetYaw=0;}}
+    function jumpToJersey(){const val=document.getElementById('jumpInput').value.replace(/\D/g,''),num=parseInt(val,10);if(num>=1&&num<=100){const prod=products[num-1],m=prod.mesh,offset=new THREE.Vector3(0,0,3.2).applyQuaternion(m.quaternion);targetPos=m.position.clone().add(offset);targetPos.y=2.2;targetYaw=m.rotation.y;openProductModal(prod);}}
+    const forward=new THREE.Vector3(),right=new THREE.Vector3();
+    function animate(){requestAnimationFrame(animate);if(targetPos){camera.position.lerp(targetPos,.08);let angle=((targetYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;yaw+=angle*.08;if(camera.position.distanceTo(targetPos)<.1)targetPos=null;}
+      const speed=.22;camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,camera.up).normalize();if(keys.KeyW||keys.ArrowUp)camera.position.addScaledVector(forward,speed);if(keys.KeyS||keys.ArrowDown)camera.position.addScaledVector(forward,-speed);if(keys.KeyA||keys.ArrowLeft)camera.position.addScaledVector(right,-speed);if(keys.KeyD||keys.ArrowRight)camera.position.addScaledVector(right,speed);camera.position.x=Math.max(-18,Math.min(18,camera.position.x));camera.position.z=Math.max(-22,Math.min(22,camera.position.z));camera.quaternion.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));renderer.render(scene,camera);}
+    window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+    animate();
+  </script>
+</body>
+</html>
