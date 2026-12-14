@@ -42,6 +42,12 @@
     #loader { position:fixed; inset:0; background:#0a0a0c; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity .5s; }
     .spinner { width:48px; height:48px; border:4px solid rgba(239,1,7,.25); border-top-color:var(--arsenal-red); border-radius:50%; animation:spin .9s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
+    .touch-controls-left,.touch-controls-right {position:fixed;bottom:82px;z-index:12;display:none;gap:6px;align-items:center;}
+    .touch-controls-left {left:14px;display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px);}
+    .touch-controls-right {right:14px;display:flex;}
+    .touch-btn {width:38px;height:38px;border-radius:10px;background:rgba(30,34,42,.88);border:1px solid rgba(212,175,55,.55);color:#fff;font-size:16px;font-weight:800;touch-action:none;}
+    .touch-btn:active {background:#EF0107;}
+    .look-btn {width:44px;height:44px;border-radius:50%;font-size:12px;}
     @media(max-width:640px) { .controls-hint {display:none;} .store-search {top:70px;left:20px;right:20px;} .store-search input {flex:1;min-width:0;} .hud-header {padding:10px 8px;gap:6px;} .brand-badge {gap:7px;min-width:0;} .brand-title {min-width:0;} .brand-title h1 {font-size:11px;letter-spacing:.4px;white-space:nowrap;} .brand-title span {font-size:8px;letter-spacing:.2px;} .hud-controls {gap:5px;flex-shrink:0;} .btn-hud {padding:7px 7px;font-size:10px;white-space:nowrap;} .zone-bar {bottom:10px;} .zone-btn {padding:8px 11px;font-size:11px;} .product-modal {right:10px;top:auto;bottom:76px;width:calc(100vw - 20px);max-width:none;} }
   </style>
 </head>
@@ -59,7 +65,17 @@
     <div class="hud-controls"><a href="../index.html" class="btn-hud">← 2D Store</a><a href="../custom-design.html" class="btn-hud">✍ Custom</a></div>
   </header>
   <div class="store-search"><input type="text" id="jumpInput" placeholder="Find Kit # (e.g. 0025)..." onkeyup="if(event.key==='Enter') jumpToJersey()" /><button onclick="jumpToJersey()">GO</button></div>
-  <div class="controls-hint"><strong>Megastore Controls:</strong><br/>• <b>Drag / Swipe:</b> Look 360°<br/>• <b>W A S D / Arrows:</b> Walk around<br/>• <b>Click Jersey:</b> Inspect & WhatsApp Order</div>
+  <div class="controls-hint"><strong>Megastore Controls:</strong><br/>• <b>Drag / Swipe:</b> Look 360°<br/>• <b>W A S D / Arrows:</b> Walk around<br/>• <b>Mobile D-Pad:</b> Move & look around<br/>• <b>Click Jersey:</b> Inspect & WhatsApp Order</div>
+  <div class="touch-controls-left" aria-label="Movement controls">
+    <button class="touch-btn" data-key="KeyW" style="grid-column:2">▲</button>
+    <button class="touch-btn" data-key="KeyA">◀</button>
+    <button class="touch-btn" data-key="KeyS">▼</button>
+    <button class="touch-btn" data-key="KeyD">▶</button>
+  </div>
+  <div class="touch-controls-right" aria-label="Camera controls">
+    <button class="touch-btn look-btn" data-look="-1">LOOK L</button>
+    <button class="touch-btn look-btn" data-look="1">LOOK R</button>
+  </div>
   <div id="canvas-container"></div>
   <nav class="zone-bar">
     <button class="zone-btn active" onclick="teleportZone('entrance',this)">🏟 Entrance Tunnel</button>
@@ -117,21 +133,21 @@
       document.getElementById('loaderStatus').textContent='3D library failed to load. Check your internet connection and refresh.';
       throw new Error('Three.js failed to load');
     }
-    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0c0c10); scene.fog=new THREE.FogExp2(0x0c0c10,.015);
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1b1e23); scene.fog=new THREE.FogExp2(0x1b1e23,.016);
     const camera=new THREE.PerspectiveCamera(65,window.innerWidth/window.innerHeight,.1,120); camera.position.set(0,2.2,18);
     const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(window.innerWidth,window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)); container.appendChild(renderer.domElement);
     scene.add(new THREE.AmbientLight(0xffffff,.8));
     const redGlow=new THREE.PointLight(0xEF0107,2.4,48); redGlow.position.set(0,8,0); scene.add(redGlow);
     const frontSpot=new THREE.DirectionalLight(0xffffff,.85); frontSpot.position.set(5,12,15); scene.add(frontSpot);
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(46,56),new THREE.MeshStandardMaterial({color:0x16161c,roughness:.25,metalness:.65})); floor.rotation.x=-Math.PI/2; scene.add(floor);
-    const carpet=new THREE.Mesh(new THREE.PlaneGeometry(4.6,48),new THREE.MeshStandardMaterial({color:0xEF0107,roughness:.7})); carpet.rotation.x=-Math.PI/2; carpet.position.y=.01; scene.add(carpet);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(46,56),new THREE.MeshStandardMaterial({color:0x2b303a,roughness:.78,metalness:.12})); floor.rotation.x=-Math.PI/2; scene.add(floor);
+    const carpet=new THREE.Mesh(new THREE.PlaneGeometry(4.6,48),new THREE.MeshStandardMaterial({color:0x1d2026,roughness:.65,metalness:.15})); carpet.rotation.x=-Math.PI/2; carpet.position.y=.01; scene.add(carpet);
     const trimMat=new THREE.MeshBasicMaterial({color:0x9C824A});
     [-2.35,2.35].forEach(xPos=>{const trim=new THREE.Mesh(new THREE.PlaneGeometry(.16,48),trimMat);trim.rotation.x=-Math.PI/2;trim.position.set(xPos,.015,0);scene.add(trim);});
     function createWall(w,h,x,y,z,rotY,color) {
       const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,.5),new THREE.MeshStandardMaterial({color,roughness:.5})); mesh.position.set(x,y,z);mesh.rotation.y=rotY;scene.add(mesh);
       const neon=new THREE.Mesh(new THREE.BoxGeometry(w,.25,.6),new THREE.MeshBasicMaterial({color:0xEF0107}));neon.position.set(x,y+h/2-.5,z);neon.rotation.y=rotY;scene.add(neon);
     }
-    createWall(54,7.5,-21,3.75,0,Math.PI/2,0x16161d); createWall(54,7.5,21,3.75,0,-Math.PI/2,0x16161d); createWall(42,7.5,0,3.75,-26,0,0x9C0004);
+    createWall(54,7.5,-21,3.75,0,Math.PI/2,0x353b47); createWall(54,7.5,21,3.75,0,-Math.PI/2,0x353b47); createWall(42,7.5,0,3.75,-26,0,0x353b47);
     const signCanvas=document.createElement('canvas'); signCanvas.width=1024;signCanvas.height=256;const sCtx=signCanvas.getContext('2d');sCtx.fillStyle='#9C0004';sCtx.fillRect(0,0,1024,256);sCtx.strokeStyle='#9C824A';sCtx.lineWidth=12;sCtx.strokeRect(10,10,1004,236);sCtx.fillStyle='#fff';sCtx.font='bold 62px Arial';sCtx.textAlign='center';sCtx.fillText('IT WORLD JERSEY • 2027',512,115);sCtx.fillStyle='#FFD700';sCtx.font='bold 32px Arial';sCtx.fillText('THE ARMOURY VIRTUAL MEGASTORE',512,185);
     const signBoard=new THREE.Mesh(new THREE.PlaneGeometry(18,4.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)}));signBoard.position.set(0,4.8,-25.6);scene.add(signBoard);
     const interactiveMeshes=[],textureLoader=new THREE.TextureLoader();textureLoader.setCrossOrigin('anonymous');const cardGeo=new THREE.PlaneGeometry(1.45,1.75),frameGeo=new THREE.PlaneGeometry(1.55,1.85),frameMat=new THREE.MeshBasicMaterial({color:0x9C824A});
@@ -172,7 +188,7 @@
     function teleportZone(zone,btn){document.querySelectorAll('.zone-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(zone==='entrance'){targetPos=new THREE.Vector3(0,2.2,18);targetYaw=0;}else if(zone==='wall1'){targetPos=new THREE.Vector3(-12,2.2,2);targetYaw=Math.PI/2;}else if(zone==='wall2'){targetPos=new THREE.Vector3(12,2.2,2);targetYaw=-Math.PI/2;}else if(zone==='wall3'){targetPos=new THREE.Vector3(0,2.2,-6);targetYaw=0;}}
     function jumpToJersey(){const val=document.getElementById('jumpInput').value.replace(/\D/g,''),num=parseInt(val,10);if(num>=1&&num<=100){const prod=products[num-1],m=prod.mesh,offset=new THREE.Vector3(0,0,3.2).applyQuaternion(m.quaternion);targetPos=m.position.clone().add(offset);targetPos.y=2.2;targetYaw=m.rotation.y;openProductModal(prod);}}
     const forward=new THREE.Vector3(),right=new THREE.Vector3();
-    function animate(){requestAnimationFrame(animate);if(targetPos){camera.position.lerp(targetPos,.08);let angle=((targetYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;yaw+=angle*.08;if(camera.position.distanceTo(targetPos)<.1)targetPos=null;}
+    function animate(){requestAnimationFrame(animate);if(touchLookDirection)yaw+=touchLookDirection*.035;if(targetPos){camera.position.lerp(targetPos,.08);let angle=((targetYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;yaw+=angle*.08;if(camera.position.distanceTo(targetPos)<.1)targetPos=null;}
       const speed=.22;camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,camera.up).normalize();if(keys.KeyW||keys.ArrowUp)camera.position.addScaledVector(forward,speed);if(keys.KeyS||keys.ArrowDown)camera.position.addScaledVector(forward,-speed);if(keys.KeyA||keys.ArrowLeft)camera.position.addScaledVector(right,-speed);if(keys.KeyD||keys.ArrowRight)camera.position.addScaledVector(right,speed);camera.position.x=Math.max(-18,Math.min(18,camera.position.x));camera.position.z=Math.max(-22,Math.min(22,camera.position.z));camera.quaternion.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));renderer.render(scene,camera);}
     window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
     animate();
